@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Live hostel room availability by block and floor.">
+  <meta name="theme-color" content="#1e2638">
+  <title>Hostel Room Status | Campus Housing</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-bed" viewBox="0 0 24 24"><path d="M3 18V6m0 8h18v4M3 10h6a3 3 0 0 1 3 3v1m0-4h4a5 5 0 0 1 5 5M5 18v2m14-2v2"/></symbol>
+    <symbol id="icon-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></symbol>
+    <symbol id="icon-people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2m-4-15a3 3 0 0 1 0 6m4 1a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 9A6.5 6.5 0 0 1 17 6.8L20 12M4 12l3 5.2A6.5 6.5 0 0 0 18 15"/></symbol>
+    <symbol id="icon-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V5l7-3 7 3v16M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4.1-.9"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to room status</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="RoomSync home"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-building"/></svg></span><span class="brand-copy">RoomSync<small>Tradewinds Residential Life Portal</small></span></a>
+    <nav class="topnav" aria-label="Main navigation"><a href="#rooms" aria-current="page">Room status</a><a href="#operations">Operations</a><a href="#student-tools">Students</a></nav>
+    <div class="term" id="term-label">Loading term</div>
+  </header>
+  <main id="main" class="page-shell">
+    <div class="page-heading">
+      <div><h1>Hostel Room Status</h1><p>Capacity at a glance, organized by block and floor.</p></div>
+      <div class="live-state" role="status" aria-live="polite"><span id="sync-label">Connecting to room data</span><span class="sync-time" id="updated-at"></span></div>
+    </div>
+    <section class="summary" aria-label="Room occupancy summary">
+      <article class="metric metric-empty"><div class="metric-label"><h2>Empty</h2><span>0 beds occupied</span></div><div class="metric-value"><strong id="empty-count">Loading</strong><span id="empty-share">of rooms</span></div></article>
+      <article class="metric metric-partial"><div class="metric-label"><h2>1 occupant</h2><span>Partially occupied</span></div><div class="metric-value"><strong id="partial-count">Loading</strong><span id="partial-share">of rooms</span></div></article>
+      <article class="metric metric-full"><div class="metric-label"><h2>Full</h2><span>At room capacity</span></div><div class="metric-value"><strong id="full-count">Loading</strong><span id="full-share">of rooms</span></div></article>
+      <div class="fleet-load"><span>Fleet density</span><strong id="fleet-density">Loading</strong><span>of beds occupied</span></div>
+    </section>
+    <div class="workspace" id="rooms">
+      <section class="room-workspace" aria-labelledby="rooms-title">
+        <div class="section-heading"><div><h2 id="rooms-title">Room directory</h2><p id="room-count">Loading room inventory</p></div><button class="refresh-button" id="refresh" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg><span>Refresh</span></button></div>
+        <div class="filter-row">
+          <div class="filters" role="group" aria-label="Filter by block">
+            <button type="button" data-block="" aria-pressed="true">All</button><button type="button" data-block="A" aria-pressed="false">Block A</button><button type="button" data-block="B" aria-pressed="false">Block B</button><button type="button" data-block="C" aria-pressed="false">Block C</button><button type="button" data-block="D" aria-pressed="false">Block D</button>
+          </div>
+          <span class="capacity-note" id="capacity-note">Room capacity</span>
+        </div>
+        <div class="legend" aria-label="Room occupancy legend"><span class="legend-item legend-empty"><svg class="icon" aria-hidden="true"><use href="#icon-bed"/></svg>Empty</span><span class="legend-item legend-partial"><svg class="icon" aria-hidden="true"><use href="#icon-person"/></svg>1 occupant</span><span class="legend-item legend-full"><svg class="icon" aria-hidden="true"><use href="#icon-people"/></svg>Full</span></div>
+        <div id="notice" class="notice" role="alert" hidden></div>
+        <div id="room-groups" class="room-groups" aria-live="polite" aria-busy="true"><div class="skeleton-group" aria-hidden="true"><div></div><div class="skeleton-tiles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><p class="visually-hidden">Loading room availability.</p></div>
+      </section>
+      <aside class="operations" id="operations" aria-label="Operations overview">
+        <section class="operation-section load-panel"><div class="operation-heading"><h2>Block load ratio</h2><span>Campus-wide</span></div><div id="block-loads" class="block-loads" aria-live="polite"><div class="load-placeholder">Loading block occupancy</div></div><div class="turnover"><span>Vacant rooms in view</span><strong id="vacant-count">Loading</strong></div></section>
+        <section id="student-tools" class="operation-section student-tools" aria-labelledby="student-tools-title">
+          <h2 id="student-tools-title">Student records</h2>
+          <p class="operation-copy">Admin key required. Student details appear only after lookup.</p>
+          <label class="field-label" for="admin-key">Admin key</label>
+          <div class="password-field"><input id="admin-key" class="field-control" type="password" autocomplete="off" required><button id="toggle-admin-key" class="password-toggle" type="button" aria-label="Show admin key" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#icon-eye"/></svg></button></div>
+          <p id="admin-message" class="admin-message" role="status" aria-live="polite"></p>
+          <form id="student-search" class="student-form">
+            <h3>Find a student</h3>
+            <label class="field-label" for="search-matric">Matric number</label>
+            <input id="search-matric" class="field-control" type="number" inputmode="numeric" min="1" step="1" required>
+            <button class="form-button" type="submit">Find student</button>
+          </form>
+          <section id="student-result" class="student-result" aria-label="Student record" hidden>
+            <dl><div><dt>Name</dt><dd id="student-name"></dd></div><div><dt>Matric number</dt><dd id="student-matric"></dd></div><div><dt>Room</dt><dd id="student-room-value"></dd></div><div><dt>Check-in</dt><dd id="student-checkin"></dd></div><div><dt>Check-out</dt><dd id="student-checkout"></dd></div><div><dt>Remarks</dt><dd id="student-remarks"></dd></div></dl>
+            <button id="student-check-action" class="form-button" type="button"></button>
+          </section>
+          <form id="student-create" class="student-form">
+            <h3>Add student</h3>
+            <p id="student-create-message" class="admin-message" role="status" aria-live="polite"></p>
+            <label class="field-label" for="new-matric">Matric number</label>
+            <input id="new-matric" name="matric" class="field-control" type="number" inputmode="numeric" min="1" step="1" required>
+            <label class="field-label" for="new-name">Full name</label>
+            <input id="new-name" name="name" class="field-control" type="text" maxlength="150" autocomplete="name" required>
+            <label class="field-label" for="new-room">Room</label>
+            <select id="new-room" name="roomNo" class="field-control" required><option value="">Loading room list</option></select>
+            <label class="field-label" for="new-remarks">Remarks (optional)</label>
+            <textarea id="new-remarks" name="remarks" class="field-control" maxlength="255" rows="2"></textarea>
+            <label class="checkin-option"><input id="check-in-now" name="checkInNow" type="checkbox">Check in now</label>
+            <button class="form-button form-button-primary" type="submit">Add student</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="room-details-dialog" class="room-dialog" aria-labelledby="room-details-title" aria-describedby="room-details-status">
+    <div class="room-dialog__header">
+      <div><h2 id="room-details-title">Room residents</h2><p>Student details are visible to authorized staff.</p></div>
+      <button id="close-room-details" class="room-dialog__close" type="button" autofocus>Close</button>
+    </div>
+    <p id="room-details-status" class="room-dialog__status" role="status" aria-live="polite"></p>
+    <ul id="room-student-list" class="room-residents" aria-label="Students currently checked into this room"></ul>
+  </dialog>
+  <footer class="page-footer"><span>Room grid shows occupancy only. Authorized staff can open occupied rooms for details.</span><span>Auto-refreshes every 10 seconds. Direct telemetry link.</span></footer>
+</body>
+</html>

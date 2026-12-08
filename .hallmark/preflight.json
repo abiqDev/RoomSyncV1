@@ -1,0 +1,20 @@
+{
+  "scanned": "2026-11-22",
+  "findings": {
+    "framework": "Spring Boot 4.1.2 serves src/main/resources/static/index.html through the MVC app; Java 17 and MySQL-backed JDBC APIs are declared in pom.xml.",
+    "fonts": "Plus Jakarta Sans is specified in src/main/resources/static/tokens.css with system fallbacks; no local font file is bundled.",
+    "palette": "Serene Residence Operations palette supplied by the user; semantic values are in src/main/resources/static/tokens.css.",
+    "spacing": "A 4px-derived spacing scale lives in src/main/resources/static/tokens.css.",
+    "motion": "CSS-only micro and short transitions; reduced-motion handling is in dashboard.css.",
+    "product": "Single app screen at GET /; room, term, and admin flows are wired in dashboard.js and HostelController.java.",
+    "data": "Room occupancy comes from /api/rooms and term from /api/term; admin student actions use X-Admin-Key."
+  },
+  "preserve": [
+    "Room, term, and admin API contracts and privacy boundary.",
+    "All navigation anchors, filter buttons and URL state, form fields, IDs, handlers, and 10-second refresh."
+  ],
+  "introduce": [
+    "Quiet Residence Operations visual hierarchy using the supplied palette and typography.",
+    "Responsive summary, room matrix, and operations layout with state text and icons."
+  ]
+}

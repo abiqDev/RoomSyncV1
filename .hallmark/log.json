@@ -1,0 +1,42 @@
+[
+  {
+    "date": "2026-11-22",
+    "mode": "redesign",
+    "depth": "full",
+    "scope": "app",
+    "shape": "continuous summary, open room matrix, operations rail",
+    "theme": "Serene Residence Operations (by request)",
+    "axes": "light/serene/quiet-luxury",
+    "hero": "none, app screen",
+    "nav": "wordmark and section links in midnight top bar",
+    "footer": "privacy and refresh notice",
+    "imagery": "room matrix built from live product data",
+    "photos": [],
+    "entry": "scan room occupancy",
+    "fingerprint": ["midnight top bar", "single summary band", "open floor groups", "semantic room tiles", "operations rail", "privacy footer"],
+    "sections": ["occupancy summary", "room directory", "operations overview", "student records"],
+    "signature": "room tiles show occupancy ratio with a state icon and label",
+    "finishReview": "recapture requested; browser render unavailable because puppeteer-core is not installed",
+    "waived": [],
+    "prompt": "Redesign the hostel room status dashboard using the supplied Serene Residence Operations design system"
+  },
+  {
+    "date": "2026-11-19",
+    "mode": "build",
+    "scope": "app",
+    "shape": "app screen",
+    "theme": "Wayfind",
+    "axes": "light/mono/cool",
+    "hero": "none",
+    "nav": "compact top bar",
+    "footer": "privacy and refresh notice",
+    "imagery": "product built in app screen",
+    "photos": [],
+    "entry": "room availability",
+    "fingerprint": ["top bar", "live room grid", "block filters", "occupancy summary", "operations rail", "refresh footer"],
+    "sections": ["occupancy summary", "room directory", "operations overview"],
+    "signature": "live room grid",
+    "waived": [],
+    "prompt": "Campus residence operations room status portal"
+  }
+]
