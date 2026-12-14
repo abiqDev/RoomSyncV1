@@ -132,6 +132,17 @@ textarea.field-control { min-height: 64px; resize: vertical; }
 .form-button-primary:hover { border-color: var(--color-primary-hover); background: var(--color-primary-hover); color: var(--color-on-primary); }
 .student-result { margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
 .student-result dl { display: grid; gap: var(--space-sm); margin: 0; }
+.student-actions { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-sm); }
+#student-update { margin-top: 0; padding-top: 0; border-top: 0; }
+body:has(#student-update-dialog[open]) { overflow: hidden; }
+.student-update-message:empty { display: none; }
+.student-update-message {
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--rule-hair) solid var(--color-empty-border);
+  border-radius: var(--radius);
+  background: var(--color-empty-wash);
+}
+.student-update-message.is-error { border-color: var(--color-full-border); background: var(--color-full-wash); }
 .student-result dl > div { min-width: 0; }
 .student-result dt { color: var(--color-muted); font-size: 11px; }
 .student-result dd { margin: var(--space-3xs) 0 0; overflow-wrap: break-word; color: var(--color-ink); font-size: 13px; }

@@ -9,6 +9,11 @@ let hasData = false;
 let roomOptionsPopulated = false;
 let currentStudent = null;
 let roomDetailsRequest = 0;
+const studentUpdateForm = document.querySelector("#student-update");
+const studentUpdateButton = document.querySelector("#student-update-action");
+const studentUpdateMessage = document.querySelector("#student-update-message");
+const studentUpdateDialog = document.querySelector("#student-update-dialog");
+const studentUpdateFeedback = document.querySelector("#student-update-feedback");
 
 if (!activeBlocks.includes(selectedBlock)) selectedBlock = "";
 document.querySelectorAll("[data-block]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.block === selectedBlock)));
@@ -50,6 +55,9 @@ async function adminRequest(url, options = {}) {
     headers: { ...options.headers, "X-Admin-Key": key },
   });
   const result = await response.json().catch(() => ({}));
+  if (response.status === 405 && options.method === "PATCH") {
+    throw new Error("This server does not support student updates. Restart RoomSync and refresh this page.");
+  }
   if (!response.ok) throw new Error(result.message || "The request could not be completed.");
   return result;
 }
@@ -63,6 +71,8 @@ function populateRoomOptions(rooms) {
 }
 
 function renderStudent(student) {
+  if (studentUpdateDialog.open) studentUpdateDialog.close();
+  setStatusMessage(studentUpdateMessage, "");
   currentStudent = student;
   document.querySelector("#student-name").textContent = student.name;
   document.querySelector("#student-matric").textContent = student.matric;
@@ -317,6 +327,61 @@ document.querySelector("#student-search").addEventListener("submit", (event) => 
   lookupStudent(document.querySelector("#search-matric").value);
 });
 document.querySelector("#student-check-action").addEventListener("click", runStudentAction);
+studentUpdateButton.addEventListener("click", () => {
+  if (!currentStudent) return;
+  const name = document.querySelector("#edit-student-name");
+  name.value = currentStudent.name;
+  document.querySelector("#edit-student-matric").value = currentStudent.matric;
+  document.querySelector("#edit-student-room").value = currentStudent.room_no;
+  document.querySelector("#edit-student-remarks").value = currentStudent.remarks ?? "";
+  setStatusMessage(studentUpdateMessage, "");
+  setStatusMessage(studentUpdateFeedback, "");
+  studentUpdateDialog.showModal();
+  name.focus();
+});
+document.querySelector("#student-update-cancel").addEventListener("click", () => {
+  studentUpdateDialog.close();
+});
+studentUpdateDialog.addEventListener("cancel", (event) => {
+  if (studentUpdateForm.querySelector('[type="submit"]').disabled) event.preventDefault();
+});
+studentUpdateForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const student = currentStudent;
+  const save = studentUpdateForm.querySelector('[type="submit"]');
+  const cancel = document.querySelector("#student-update-cancel");
+  if (!student || save.disabled) return;
+  const name = document.querySelector("#edit-student-name").value.trim();
+  const matric = document.querySelector("#edit-student-matric").valueAsNumber;
+  const roomNo = document.querySelector("#edit-student-room").value.trim();
+  const remarks = document.querySelector("#edit-student-remarks").value.trim();
+  if (!name || !roomNo) {
+    setStatusMessage(studentUpdateFeedback, "Enter a student name and room.", true);
+    document.querySelector(name ? "#edit-student-room" : "#edit-student-name").focus();
+    return;
+  }
+  save.disabled = cancel.disabled = studentUpdateButton.disabled = true;
+  setStatusMessage(studentUpdateFeedback, "Saving changes…");
+  try {
+    const updated = await adminRequest(`/api/students/${encodeURIComponent(student.matric)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, matric, roomNo, remarks }),
+    });
+    if (currentStudent === student) {
+      renderStudent(updated);
+      document.querySelector("#search-matric").value = updated.matric;
+      setStatusMessage(studentUpdateMessage, "Student information updated successfully.");
+      studentUpdateButton.disabled = false;
+      studentUpdateButton.focus();
+    }
+    loadRooms();
+  } catch (error) {
+    if (currentStudent === student) setStatusMessage(studentUpdateFeedback, error.message, true);
+  } finally {
+    save.disabled = cancel.disabled = studentUpdateButton.disabled = false;
+  }
+});
 document.querySelector("#student-create").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;

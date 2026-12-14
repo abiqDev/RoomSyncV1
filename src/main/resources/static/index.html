@@ -65,7 +65,29 @@
           </form>
           <section id="student-result" class="student-result" aria-label="Student record" hidden>
             <dl><div><dt>Name</dt><dd id="student-name"></dd></div><div><dt>Matric number</dt><dd id="student-matric"></dd></div><div><dt>Room</dt><dd id="student-room-value"></dd></div><div><dt>Check-in</dt><dd id="student-checkin"></dd></div><div><dt>Check-out</dt><dd id="student-checkout"></dd></div><div><dt>Remarks</dt><dd id="student-remarks"></dd></div></dl>
-            <button id="student-check-action" class="form-button" type="button"></button>
+            <div class="student-actions">
+              <button id="student-check-action" class="form-button" type="button"></button>
+              <button id="student-update-action" class="form-button" type="button" aria-haspopup="dialog" aria-controls="student-update-dialog">Update</button>
+            </div>
+            <dialog id="student-update-dialog" class="room-dialog" aria-labelledby="student-update-title">
+              <div class="room-dialog__header"><h2 id="student-update-title">Update student</h2></div>
+              <form id="student-update" class="student-form">
+              <label class="field-label" for="edit-student-name">Name</label>
+              <input id="edit-student-name" class="field-control" type="text" required maxlength="150" autofocus>
+              <label class="field-label" for="edit-student-matric">Matric number</label>
+              <input id="edit-student-matric" class="field-control" type="number" inputmode="numeric" min="1" max="2147483647" step="1" required>
+              <label class="field-label" for="edit-student-room">Room</label>
+              <input id="edit-student-room" class="field-control" type="text" maxlength="10" required>
+              <label class="field-label" for="edit-student-remarks">Remarks (optional)</label>
+              <textarea id="edit-student-remarks" class="field-control" maxlength="255" rows="2"></textarea>
+              <div class="student-actions">
+                <button class="form-button" type="button" id="student-update-cancel">Cancel</button>
+                <button class="form-button form-button-primary" type="submit">Save changes</button>
+              </div>
+              <p id="student-update-feedback" class="admin-message student-update-message" role="status"></p>
+              </form>
+            </dialog>
+            <p id="student-update-message" class="admin-message student-update-message" role="status"></p>
           </section>
           <form id="student-create" class="student-form">
             <h3>Add student</h3>

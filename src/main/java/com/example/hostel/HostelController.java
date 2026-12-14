@@ -103,6 +103,10 @@ public class HostelController {
         if (notAdmin(key)) return unauthorized();
         String semester = activeSemester();
         if (semester == null) return noActiveSemester();
+        return studentRecord(semester, matric);
+    }
+
+    private ResponseEntity<?> studentRecord(String semester, int matric) {
         List<Map<String, Object>> rows = jdbc.queryForList(
             "SELECT matric, name, room_no, "
           + "DATE_FORMAT(check_in_at, '%d/%m/%Y %H:%i') AS check_in_at, "
@@ -113,6 +117,54 @@ public class HostelController {
                     .body(Map.of("message", "Student not found in the active semester"));
         }
         return ResponseEntity.ok(rows.get(0));
+    }
+
+    @Transactional
+    @PatchMapping("/students/{matric}")
+    public ResponseEntity<?> updateStudent(@PathVariable int matric, @RequestBody StudentUpdate update,
+            @RequestHeader(value = "X-Admin-Key", required = false) String key) {
+        if (notAdmin(key)) return unauthorized();
+        if (matric < 1 || update == null || update.matric() == null || update.matric() < 1
+                || update.name() == null || update.name().isBlank()
+                || update.name().trim().length() > 150
+                || update.roomNo() == null || update.roomNo().isBlank() || update.roomNo().trim().length() > 10
+                || update.remarks() != null && update.remarks().trim().length() > 255) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Enter a valid name, matric number, room, and remarks."));
+        }
+        String semester = activeSemester();
+        if (semester == null) return noActiveSemester();
+        String roomNo = update.roomNo().trim();
+        List<Map<String, Object>> rooms = jdbc.queryForList(
+                "SELECT room_no, capacity FROM rooms WHERE room_no = ? FOR UPDATE", roomNo);
+        if (rooms.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Room not found."));
+        }
+        Map<String, Object> room = rooms.get(0);
+        String destination = (String) room.get("room_no");
+        List<Map<String, Object>> students = jdbc.queryForList(
+                "SELECT room_no, check_out_at FROM students WHERE semester = ? AND matric = ? FOR UPDATE",
+                semester, matric);
+        if (students.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Student not found in the active semester."));
+        }
+        Map<String, Object> student = students.get(0);
+        if (!destination.equals(student.get("room_no")) && student.get("check_out_at") == null) {
+            List<Integer> assigned = jdbc.queryForList(
+                    "SELECT matric FROM students WHERE semester = ? AND room_no = ? "
+                  + "AND check_out_at IS NULL FOR UPDATE", Integer.class, semester, destination);
+            if (assigned.size() >= ((Number) room.get("capacity")).intValue()) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "Room is at capacity."));
+            }
+        }
+        String remarks = update.remarks() == null || update.remarks().isBlank() ? null : update.remarks().trim();
+        try {
+            jdbc.update("UPDATE students SET matric = ?, name = ?, room_no = ?, remarks = ? WHERE semester = ? AND matric = ?",
+                    update.matric(), update.name().trim(), destination, remarks, semester, matric);
+        } catch (DuplicateKeyException duplicate) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "That matric number is already in this semester."));
+        }
+        return studentRecord(semester, update.matric());
     }
 
     // ADMIN: add a student to the active semester and an available room.
@@ -194,7 +246,8 @@ public class HostelController {
         }
         int n = jdbc.update(
             "UPDATE students SET check_in_at = NOW(), check_out_at = NULL "
-          + "WHERE semester = ? AND matric = ? AND (check_in_at IS NULL OR check_out_at IS NOT NULL)", semester, matric);
+          + "WHERE semester = ? AND matric = ? AND room_no = ? AND (check_in_at IS NULL OR check_out_at IS NOT NULL)",
+                semester, matric, roomNo);
         if (n == 1) return ResponseEntity.ok(Map.of("message", "Student checked in"));
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("message", "Student could not be checked in"));
@@ -233,4 +286,5 @@ public class HostelController {
     }
 
     public record NewStudent(Integer matric, String name, String roomNo, String remarks, boolean checkInNow) {}
+    public record StudentUpdate(Integer matric, String name, String roomNo, String remarks) {}
 }
